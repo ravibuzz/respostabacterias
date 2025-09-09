@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo de Infectologia - Bactérias</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .alternative-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .alternative-btn:not(.disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.9;
+        }
+        .feedback-card {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, opacity 0.5s ease-out;
+            opacity: 0;
+        }
+        .feedback-card.show {
+            max-height: 500px; /* Adjust as needed */
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Quiz de Infectologia: Bactérias</h1>
+            <p class="text-md text-gray-600 mt-2">Teste seus conhecimentos com base no material de estudo.</p>
+        </header>
+
+        <main id="quiz-container" class="space-y-6">
+            <!-- As questões do quiz serão inseridas aqui pelo JavaScript -->
+        </main>
+
+        <footer id="quiz-results" class="text-center mt-10 p-6 bg-white rounded-lg shadow-lg hidden">
+            <h2 class="text-2xl font-bold mb-4">Quiz Finalizado!</h2>
+            <p class="text-lg" id="score-text"></p>
+            <button id="restart-btn" class="mt-6 bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-indigo-700 transition-colors">
+                Refazer Quiz
+            </button>
+        </footer>
+    </div>
+
+    <script>
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('quiz-results');
+        const scoreText = document.getElementById('score-text');
+        const restartBtn = document.getElementById('restart-btn');
+
+        let score = 0;
+        let questionsAnswered = 0;
+
+        const quizData = [
+            // Tema 1
+            {
+                theme: "Classificação e Características Gerais dos Streptococcus",
+                question: "1. A respeito das classificações de *Streptococcus* apresentadas, é correto afirmar que:",
+                alternatives: [
+                    { text: "A classificação de Lancefield organiza os *Streptococcus* com base em seus padrões de hemólise, sendo o Grupo A correspondente ao padrão alfa-hemolítico.", isCorrect: false, feedback: "Incorreto. A classificação de Lancefield utiliza antígenos de carboidratos da parede celular, não os padrões de hemólise. Além disso, o Grupo A é beta-hemolítico." },
+                    { text: "O padrão de hemólise gama, observado em *Enterococcus*, representa uma lise parcial das hemácias, sendo intermediário ao beta e ao alfa.", isCorrect: false, feedback: "Incorreto. O padrão gama representa a ausência total de hemólise (sem lise das hemácias)." },
+                    { text: "Os *Streptococcus* de padrão alfa-hemolítico, como o *S. pneumoniae*, são categorizados dentro da classificação sorológica de Lancefield, geralmente no Grupo C.", isCorrect: false, feedback: "Incorreto. O material de referência afirma explicitamente que os *Streptococcus* de padrão alfa-hemolítico não são incluídos na classificação de Lancefield." },
+                    { text: "A classificação de Lancefield utiliza antígenos de carboidratos da parede celular para agrupar os *Streptococcus*, e os grupos formados possuem relevância clínica para associar espécies a doenças específicas.", isCorrect: true, feedback: "Correto. Esta afirmativa descreve com precisão a base sorológica (antígenos de carboidratos) e a utilidade clínica da classificação de Lancefield, conforme apresentado no texto." }
+                ]
+            },
+            {
+                theme: "Classificação e Características Gerais dos Streptococcus",
+                question: "2. Um laboratório de microbiologia realiza o cultivo de uma amostra em ágar sangue de carneiro e observa um halo de hemólise total e completa ao redor das colônias. Com base no texto, qual das seguintes associações está mais correta?",
+                alternatives: [
+                    { text: "O padrão é gama-hemolítico, compatível com *Enterococcus*, causador de endocardite.", isCorrect: false, feedback: "Incorreto. O padrão gama é caracterizado pela ausência de hemólise. A descrição corresponde à beta-hemólise." },
+                    { text: "O padrão é beta-hemolítico, podendo corresponder a *S. pyogenes* ou *S. agalactiae*.", isCorrect: true, feedback: "Correto. A hemólise total/completa é a definição do padrão beta-hemolítico, e o texto cita *S. pyogenes* e *S. agalactiae* como exemplos." },
+                    { text: "O padrão é alfa-hemolítico, sugestivo de *S. viridans*, associado a infecções neonatais.", isCorrect: false, feedback: "Incorreto. O padrão alfa-hemolítico representa uma hemólise parcial (esverdeada). Além disso, infecções neonatais são associadas ao Grupo B (*S. agalactiae*), que é beta-hemolítico." },
+                    { text: "O padrão é beta-hemolítico, característico de *S. pneumoniae*, causador de faringite.", isCorrect: false, feedback: "Incorreto. Embora seja beta-hemolítico, o *S. pneumoniae* é classicamente conhecido por causar alfa-hemólise (parcial)." }
+                ]
+            },
+             {
+                theme: "Classificação e Características Gerais dos Streptococcus",
+                question: "3. Sobre a resposta imune às infecções bacterianas extracelulares, como as causadas por *Streptococcus pyogenes*, e sua comparação com infecções fúngicas, assinale a alternativa correta:",
+                alternatives: [
+                    { text: "Infecções fúngicas ativam principalmente neutrófilos, resultando em quadros agudos e purulentos, devido à fácil degradação de sua parede celular.", isCorrect: false, feedback: "Incorreto. Esta descrição corresponde à resposta imune a bactérias. Infecções fúngicas ativam principalmente macrófagos e linfócitos." },
+                    { text: "A supuração intensa em infecções bacterianas é justificada por uma resposta imune lenta e crônica, mediada por macrófagos e linfócitos Th1.", isCorrect: false, feedback: "Incorreto. A supuração (pus) em infecções bacterianas é resultado de uma resposta imune inata, rápida e intensa, com predomínio de neutrófilos." },
+                    { text: "A parede celular fúngica, por ser rígida e de difícil degradação, tende a ativar macrófagos e linfócitos, levando a uma inflamação crônica e muitas vezes granulomatosa.", isCorrect: true, feedback: "Correto. O texto explica exatamente que a rigidez da parede fúngica leva a uma resposta imune distinta da bacteriana, caracterizada por cronicidade e formação de granulomas em vez de pus." },
+                    { text: "O aspecto clínico de febre e supuração nas infecções bacterianas reflete uma resposta imune tardia e adaptativa, com produção predominante de anticorpos.", isCorrect: false, feedback: "Incorreto. Febre e supuração são manifestações da resposta imune inata e inicial. A resposta adaptativa com anticorpos é posterior." }
+                ]
+            },
+            {
+                theme: "Classificação e Características Gerais dos Streptococcus",
+                question: "4. Ao correlacionar os grupos de Lancefield com suas manifestações clínicas típicas descritas no documento, qual associação está INCORRETA?",
+                alternatives: [
+                    { text: "Grupo A: associado a faringite, impetigo e complicações imunomediadas como febre reumática.", isCorrect: false, feedback: "Correto (a associação está correta, portanto a alternativa é incorreta para a pergunta). O texto associa claramente o Grupo A a essas manifestações." },
+                    { text: "Grupo B: principal agente de endocardite e infecções do trato urinário em idosos.", isCorrect: true, feedback: "Incorreto (a associação está incorreta, portanto a alternativa é a resposta certa). O Grupo B (*S. agalactiae*) é associado a infecções neonatais. Endocardite e ITU são associadas ao Grupo D." },
+                    { text: "Grupo D: pode causar endocardite e infecção urinária.", isCorrect: false, feedback: "Correto (a associação está correta). O texto menciona que o Grupo D (*Enterococcus*) causa endocardite e infecção urinária." },
+                    { text: "Grupo A: pode causar erisipela, uma infecção de pele bem delimitada e dolorosa.", isCorrect: false, feedback: "Correto (a associação está correta). A erisipela é uma das infecções supurativas causadas pelo *S. pyogenes* (Grupo A)." }
+                ]
+            },
+            {
+                theme: "Classificação e Características Gerais dos Streptococcus",
+                question: "5. Considerando a interação entre as classificações sorológica e hemolítica, qual das afirmações abaixo é a única sustentada pelo texto?",
+                alternatives: [
+                    { text: "Todos os *Streptococcus* beta-hemolíticos pertencem ao Grupo A de Lancefield.", isCorrect: false, feedback: "Incorreto. O texto cita que o Grupo B (*S. agalactiae*) também é beta-hemolítico." },
+                    { text: "A ausência de hemólise (padrão gama) é uma característica exclusiva do Grupo D de Lancefield.", isCorrect: false, feedback: "Incorreto. O texto associa o padrão gama ao Grupo D, mas não afirma que é uma característica exclusiva, apenas um exemplo." },
+                    { text: "Os *Streptococcus* que exibem hemólise parcial (alfa-hemólise) não são incluídos na classificação de Lancefield.", isCorrect: true, feedback: "Correto. O texto contém uma observação clara: 'OBS.: dentro da classificação de Lancefield não estão inclusos os de padrão alfa hemolítico'." },
+                    { text: "A hemólise completa é uma característica do *S. pneumoniae*, que pertence ao Grupo A de Lancefield.", isCorrect: false, feedback: "Incorreto. *S. pneumoniae* causa alfa-hemólise (parcial) e não é classificado no sistema de Lancefield." }
+                ]
+            },
+            // Tema 2
+            {
+                theme: "Infecções Supurativas e Complicações do *S. pyogenes*",
+                question: "6. Uma criança de 7 anos apresenta febre alta (39°C), dor de garganta intensa, e ao exame físico notam-se placas de exsudato purulento nas amígdalas e petéquias no palato. A mãe relata que o quadro iniciou-se de forma súbita há 24 horas. Qual o agente etiológico mais provável e a principal via de transmissão, segundo o texto?",
+                alternatives: [
+                    { text: "Citomegalovírus (CMV); transmissão por contato com a pele.", isCorrect: false, feedback: "Incorreto. A faringite por CMV geralmente tem início mais arrastado e outros sintomas associados. A transmissão por contato com a pele é típica do impetigo." },
+                    { text: "Streptococcus pyogenes; transmissão por gotículas.", isCorrect: true, feedback: "Correto. O quadro clínico de início súbito, febre alta, exsudato e dor intensa é clássico da faringite estreptocócica (S. pyogenes), cuja transmissão se dá por gotículas." },
+                    { text: "Streptococcus viridans; transmissão por autoinfecção.", isCorrect: false, feedback: "Incorreto. *S. viridans* não é o agente clássico da faringite purulenta aguda; está mais associado a endocardite." },
+                    { text: "Vírus Epstein-Barr (EBV); transmissão por gotículas.", isCorrect: false, feedback: "Incorreto. Embora cause faringite, a mononucleose por EBV costuma ter um início mais arrastado, mal-estar prolongado e linfadenopatia posterior." }
+                ]
+            },
+            {
+                theme: "Infecções Supurativas e Complicações do *S. pyogenes*",
+                question: "7. Um idoso obeso com insuficiência venosa crônica desenvolve uma placa eritematosa, endurecida, dolorosa e bem delimitada na perna direita, associada a febre e calafrios. O texto sugere que essa condição, a erisipela, pode ser predisposta por:",
+                alternatives: [
+                    { text: "Uma resposta imune adaptativa com produção de anticorpos que reagem com a pele.", isCorrect: false, feedback: "Incorreto. Este mecanismo descreve as complicações tardias (imunomediadas), não a infecção supurativa aguda como a erisipela." },
+                    { text: "Uso crônico de antibióticos que alteram a flora cutânea.", isCorrect: false, feedback: "Incorreto. O texto não menciona o uso de antibióticos como um fator de risco para erisipela." },
+                    { text: "Atopias infantis que reduzem a proteção de barreira da pele.", isCorrect: false, feedback: "Incorreto. O texto associa as atopias como fator de risco para o impetigo, não para a erisipela em idosos." },
+                    { text: "Lesões de base como feridas ou comprometimento vascular/linfático.", isCorrect: true, feedback: "Correto. O texto afirma que a erisipela é mais comum em idosos com 'comprometimento vascular, linfático ou venoso' e 'alguma lesão de base que predispõe'." }
+                ]
+            },
+            {
+                theme: "Infecções Supurativas e Complicações do *S. pyogenes*",
+                question: "8. Sobre as complicações tardias do *S. pyogenes*, qual mecanismo fisiopatológico está corretamente descrito?",
+                alternatives: [
+                    { text: "A febre reumática é causada pelo depósito de imunocomplexos nos glomérulos renais, ativando o sistema complemento.", isCorrect: false, feedback: "Incorreto. Este é o mecanismo da glomerulonefrite pós-estreptocócica." },
+                    { text: "A glomerulonefrite pós-estreptocócica ocorre por uma reação de mimetismo molecular, onde anticorpos contra a bactéria reagem com tecidos renais.", isCorrect: false, feedback: "Incorreto. O mimetismo molecular é o mecanismo da febre reumática. A glomerulonefrite ocorre por deposição de imunocomplexos." },
+                    { text: "A febre reumática decorre de uma reação cruzada de anticorpos, produzidos contra a proteína M do estreptococo, com tecidos cardíacos e articulares.", isCorrect: true, feedback: "Correto. O texto descreve o mimetismo molecular como a causa da febre reumática, onde anticorpos anti-proteína M reagem com tecidos do hospedeiro." },
+                    { text: "Ambas as complicações são causadas pela persistência da bactéria no organismo, sendo necessário o uso de antibióticos para seu tratamento direto.", isCorrect: false, feedback: "Incorreto. São complicações 'tardias' e imunomediadas, que ocorrem após a eliminação da bactéria. O texto diz que não é coerente administrar antibióticos para as complicações." }
+                ]
+            },
+            {
+                theme: "Infecções Supurativas e Complicações do *S. pyogenes*",
+                question: "9. Um paciente desenvolveu glomerulonefrite duas semanas após um episódio de faringite. Segundo o documento, qual das seguintes afirmações sobre a conduta e prognóstico é a mais adequada?",
+                alternatives: [
+                    { text: "A administração de antibióticos nesta fase é ineficaz para tratar a glomerulonefrite, pois a bactéria já foi eliminada, mas pode ser útil para evitar reinfecções.", isCorrect: true, feedback: "Correto. Esta afirmação reflete perfeitamente a orientação do texto: o antibiótico não trata a complicação em si, mas pode prevenir novas infecções que agravariam o quadro." },
+                    { text: "A introdução precoce de antibióticos durante a faringite inicial teria evitado com certeza o desenvolvimento da glomerulonefrite.", isCorrect: false, feedback: "Incorreto. O texto menciona que para a glomerulonefrite, a associação entre o uso precoce de antibióticos e a prevenção da complicação não foi encontrada, ao contrário da febre reumática." },
+                    { text: "Todos os pacientes com faringite por *S. pyogenes* desenvolverão complicações se não tratados, independentemente de fatores genéticos.", isCorrect: false, feedback: "Incorreto. O texto afirma que o risco depende de múltiplos fatores, incluindo a genética do hospedeiro (HLA) e as características da cepa." },
+                    { text: "O exame ASLO será negativo neste momento, pois ele é útil apenas para o diagnóstico da infecção aguda.", isCorrect: false, feedback: "Incorreto. O ASLO é útil justamente para diagnosticar infecções passadas e suspeita de complicações, portanto, estaria elevado e positivo neste momento." }
+                ]
+            },
+            {
+                theme: "Infecções Supurativas e Complicações do *S. pyogenes*",
+                question: "10. Uma criança com múltiplas pápulas e placas eritematosas no rosto, cobertas por crostas cor de mel, é diagnosticada com impetigo. Qual fator de risco e via de transmissão são mais associados a esta condição específica, de acordo com o texto?",
+                alternatives: [
+                    { text: "Pacientes idosos com comprometimento vascular; transmissão por gotículas.", isCorrect: false, feedback: "Incorreto. Estes são os fatores de risco e transmissão para erisipela e faringite, respectivamente." },
+                    { text: "Crianças com atopias; transmissão por contato com a pele.", isCorrect: true, feedback: "Correto. O texto associa diretamente o impetigo a 'crianças com atopias' e 'transmissão por contato com a pele'." },
+                    { text: "Recém-nascidos prematuros; transmissão vertical durante o parto.", isCorrect: false, feedback: "Incorreto. Estes são os fatores de risco e transmissão para sepse neonatal por *S. agalactiae*." },
+                    { text: "Crianças com faringite prévia; transmissão por autoinfecção.", isCorrect: false, feedback: "Incorreto. Embora possível, o texto destaca a atopia como principal fator de risco e o contato direto como principal via de transmissão." }
+                ]
+            },
+            // Tema 3
+            {
+                theme: "Diagnóstico Laboratorial e Diferencial",
+                question: "11. Um médico suspeita que os sintomas atuais de um paciente (artrite e cardite) são uma complicação tardia de uma infecção estreptocócica ocorrida há um mês. Qual exame é o mais indicado para corroborar essa suspeita?",
+                alternatives: [
+                    { text: "Cultura de orofaringe, que é o padrão-ouro para detectar a bactéria remanescente.", isCorrect: false, feedback: "Incorreto. A cultura é para a fase aguda. Nas complicações tardias, a bactéria geralmente já foi eliminada." },
+                    { text: "Teste rápido de antígeno (strep test) a partir de um swab da orofaringe.", isCorrect: false, feedback: "Incorreto. Assim como a cultura, o teste rápido detecta a presença da bactéria na fase aguda da infecção." },
+                    { text: "Dosagem de ASLO, um teste sorológico que comprova uma infecção passada por estreptococo.", isCorrect: true, feedback: "Correto. O texto é explícito ao dizer que 'O ASLO é pedido quando queremos comprovar infecção passada por estrepto, geralmente em casos de suspeita de complicações não supurativas'." },
+                    { text: "Hemograma completo, esperando encontrar uma leucocitose com neutrofilia acentuada.", isCorrect: false, feedback: "Incorreto. A neutrofilia é característica da fase aguda. Na fase de complicação, os marcadores inflamatórios podem estar alterados, mas não são específicos para confirmar a etiologia estreptocócica." }
+                ]
+            },
+            {
+                theme: "Diagnóstico Laboratorial e Diferencial",
+                question: "12. Um adolescente de 16 anos apresenta-se com febre moderada, dor de garganta leve, mal-estar prolongado, tosse и coriza. Ao exame, o médico nota uma linfadenopatia cervical posterior. Qual é a principal hipótese diagnóstica, com base na diferenciação apresentada no documento?",
+                alternatives: [
+                    { text: "Faringite estreptocócica, devido à presença de febre e dor de garganta.", isCorrect: false, feedback: "Incorreto. A faringite estreptocócica tem início súbito, febre alta, dor intensa e geralmente ausência de tosse/coriza." },
+                    { text: "Faringite viral, devido ao início arrastado, sintomas difusos e linfadenopatia posterior.", isCorrect: true, feedback: "Correto. O conjunto de sintomas (início arrastado, febre moderada, tosse, coriza, mal-estar prolongado) e o achado de linfadenopatia posterior são todos apontados no texto como característicos da faringite viral (ex: EBV, CMV)." },
+                    { text: "Complicação tardia de infecção por *S. pyogenes*, como a febre reumática.", isCorrect: false, feedback: "Incorreto. As complicações tardias envolvem outros sistemas (coração, articulações, rins) e não se manifestam como um quadro de faringite aguda." },
+                    { text: "Impetigo, devido à possibilidade de disseminação da bactéria para a orofaringe.", isCorrect: false, feedback: "Incorreto. Impetigo é uma infecção de pele com lesões características (crostas melicéricas) e não se manifesta primariamente como faringite." }
+                ]
+            },
+            {
+                theme: "Diagnóstico Laboratorial e Diferencial",
+                question: "13. A respeito do exame ASLO, é correto afirmar que:",
+                alternatives: [
+                    { text: "É o exame de escolha para o diagnóstico de faringite aguda nos primeiros dias de sintomas, pois seus níveis se elevam rapidamente.", isCorrect: false, feedback: "Incorreto. O texto afirma o oposto: 'Na fase aguda da faringite (primeiros dias), o ASLO ainda estará normal — não ajuda no diagnóstico imediato'." },
+                    { text: "Ele identifica diretamente a presença da bactéria *S. pyogenes* na orofaringe.", isCorrect: false, feedback: "Incorreto. O ASLO é um teste sorológico que mede anticorpos contra uma toxina (estreptolisina O), não detecta a bactéria diretamente." },
+                    { text: "Seus níveis normalizam imediatamente após a resolução da infecção bacteriana aguda.", isCorrect: false, feedback: "Incorreto. Como é um teste de anticorpos, os níveis podem permanecer elevados por semanas ou meses após a infecção, por isso é útil para detectar infecção passada." },
+                    { text: "É um teste sorológico que detecta anticorpos contra hemolisinas e é solicitado na suspeita de complicações não supurativas.", isCorrect: true, feedback: "Correto. Esta é a definição e indicação precisa do ASLO, conforme descrito no material de referência." }
+                ]
+            },
+            {
+                theme: "Diagnóstico Laboratorial e Diferencial",
+                question: "14. Ao comparar uma infecção de pele bacteriana com uma fúngica, o texto aponta que as lesões bacterianas são tipicamente:",
+                alternatives: [
+                    { text: "Bem delimitadas, com padrão de crescimento centrífugo e descamação nas bordas.", isCorrect: false, feedback: "Incorreto. Esta é a descrição clássica de uma lesão fúngica (micose cutânea) fornecida no texto." },
+                    { text: "Crônicas, de evolução lenta e associadas a uma inflamação granulomatosa.", isCorrect: false, feedback: "Incorreto. Esta descrição também se refere à resposta a infecções fúngicas, não bacterianas." },
+                    { text: "Múltiplas, espalhadas, ulceradas, com crostas e eritema intenso.", isCorrect: true, feedback: "Correto. O texto descreve as lesões bacterianas como tendo 'múltiplas lesões e espalhadas, ulceradas, crosta (pus ressecado), eritema mais intenso etc'." },
+                    { text: "Caracterizadas por um eritema brando e ausência de supuração.", isCorrect: false, feedback: "Incorreto. As infecções bacterianas são caracterizadas por eritema intenso e supuração (pus)." }
+                ]
+            },
+            {
+                theme: "Diagnóstico Laboratorial e Diferencial",
+                question: "15. Qual dos seguintes conjuntos de achados clínicos e laboratoriais é MAIS sugestivo de uma faringite por *S. pyogenes* em detrimento de uma faringite viral por EBV/CMV?",
+                alternatives: [
+                    { text: "Início arrastado, febre moderada, linfadenopatia cervical posterior, ausência de tosse.", isCorrect: false, feedback: "Incorreto. Início arrastado, febre moderada e linfadenopatia posterior são mais sugestivos de quadro viral." },
+                    { text: "Febre alta (>38,5°C), dor de garganta intensa ao engolir, exsudato em placas brancas, linfadenopatia cervical anterior dolorosa.", isCorrect: true, feedback: "Correto. Este é o conjunto de sinais e sintomas clássicos da faringite estreptocócica, conforme a tabela comparativa do documento." },
+                    { text: "Tosse, coriza, conjuntivite, mal-estar prolongado, esplenomegalia.", isCorrect: false, feedback: "Incorreto. Tosse, coriza e conjuntivite são fortes indicativos de etiologia viral. Esplenomegalia é clássica da mononucleose (EBV)." },
+                    { text: "Dor de garganta leve, ausência de exsudato, petéquias no palato, linfocitose relativa no hemograma.", isCorrect: false, feedback: "Incorreto. Dor de garganta leve e linfocitose são mais comuns em quadros virais." }
+                ]
+            },
+            // Tema 4
+            {
+                theme: "*Streptococcus agalactiae* (Grupo B) e Sepse Neonatal",
+                question: "16. Uma gestante com 35 semanas, com triagem positiva para *S. agalactiae*, entra em trabalho de parto. Ela relata uma reação anafilática prévia ao uso de penicilina. No hospital, o teste de suscetibilidade da bactéria não está disponível. Qual é a antibioticoprofilaxia intraparto de escolha neste caso?",
+                alternatives: [
+                    { text: "Penicilina.", isCorrect: false, feedback: "Incorreto. É contraindicada devido ao histórico de anafilaxia." },
+                    { text: "Cefazolina.", isCorrect: false, feedback: "Incorreto. Cefazolina é uma cefalosporina e não deve ser usada em pacientes com alergia alta (anafilaxia) a beta-lactâmicos." },
+                    { text: "Clindamicina.", isCorrect: false, feedback: "Incorreto. A clindamicina só seria uma opção se a bactéria fosse suscetível a ela, mas como o teste não está disponível, não é a escolha mais segura." },
+                    { text: "Vancomicina.", isCorrect: true, feedback: "Correto. O texto indica que para alergia alta (anafilaxia) com resistência à clindamicina ou sem teste de suscetibilidade, a vancomicina é a droga de escolha." }
+                ]
+            },
+            {
+                theme: "*Streptococcus agalactiae* (Grupo B) e Sepse Neonatal",
+                question: "17. Um recém-nascido prematuro desenvolve taquipneia, gemência, letargia e hipotermia nas primeiras horas de vida. A equipe médica inicia antibioticoterapia empírica para sepse neonatal precoce. Qual é o esquema padrão recomendado no documento e sua justificativa?",
+                alternatives: [
+                    { text: "Vancomicina isoladamente, para cobrir *S. agalactiae* resistente.", isCorrect: false, feedback: "Incorreto. O esquema padrão busca cobrir tanto gram-positivos quanto gram-negativos. Vancomicina é uma droga de reserva." },
+                    { text: "Ampicilina e gentamicina, buscando sinergismo e cobertura para gram-positivos e gram-negativos.", isCorrect: true, feedback: "Correto. O texto aponta o esquema padrão como 'ampicilina (gram positivo) + gentamicina IV (gram negativo -> E. coli)' e menciona o sinergismo." },
+                    { text: "Cefotaxima, por sua excelente penetração no líquido cefalorraquidiano.", isCorrect: false, feedback: "Incorreto. A cefotaxima é considerada em casos de suspeita de meningite, não sendo o esquema empírico inicial padrão para todos os casos de sepse." },
+                    { text: "Penicilina, pois o agente mais provável é o *S. agalactiae* sensível.", isCorrect: false, feedback: "Incorreto. O tratamento empírico deve cobrir outros patógenos, como *E. coli* (gram-negativo), por isso a gentamicina é adicionada." }
+                ]
+            },
+            {
+                theme: "*Streptococcus agalactiae* (Grupo B) e Sepse Neonatal",
+                question: "18. O texto explica que recém-nascidos, especialmente os prematuros, são mais vulneráveis à sepse por *S. agalactiae*. Qual dos seguintes fatores NÃO é citado como uma causa para essa vulnerabilidade?",
+                alternatives: [
+                    { text: "Transferência insuficiente de anticorpos maternos devido ao menor tempo de gestação.", isCorrect: false, feedback: "Incorreto (o fator é citado). O texto afirma que prematuros não recebem tempo suficiente para a transferência de anticorpos." },
+                    { text: "Imaturidade das barreiras de proteção, como a pele e as mucosas.", isCorrect: false, feedback: "Incorreto (o fator é citado). O texto menciona que 'a pele e as membranas mucosas (...) também estão imaturas'." },
+                    { text: "Ação menos eficaz de neutrófilos e macrófagos do sistema imune inato do neonato.", isCorrect: false, feedback: "Incorreto (o fator é citado). O texto aponta a 'Imaturidade celular: menos ação de neutrófilos e macrófagos'." },
+                    { text: "Uma resposta imune adaptativa hiper-reativa que leva a um dano tecidual excessivo.", isCorrect: true, feedback: "Correto (o fator NÃO é citado). A vulnerabilidade do neonato se deve à imaturidade e deficiência do sistema imune, não a uma resposta hiper-reativa." }
+                ]
+            },
+            {
+                theme: "*Streptococcus agalactiae* (Grupo B) e Sepse Neonatal",
+                question: "19. Uma gestante com histórico de alergia 'baixa' (sem anafilaxia) à penicilina tem cultura positiva para *Streptococcus* do Grupo B. Qual seria a conduta profilática intraparto de escolha?",
+                alternatives: [
+                    { text: "Ampicilina, por ser uma alternativa de primeira linha.", isCorrect: false, feedback: "Incorreto. Ampicilina também é um beta-lactâmico e deve ser evitada. A primeira escolha é penicilina." },
+                    { text: "Cefazolina.", isCorrect: true, feedback: "Correto. O texto indica que para 'Alergia baixa (sem anafilaxia)', a escolha é a cefazolina." },
+                    { text: "Clindamicina.", isCorrect: false, feedback: "Incorreto. A clindamicina é reservada para casos de alergia alta, e apenas se houver suscetibilidade comprovada." },
+                    { text: "Vancomicina.", isCorrect: false, feedback: "Incorreto. A vancomicina é a opção para alergia alta, sendo um tratamento de maior espectro e com mais riscos." }
+                ]
+            },
+            {
+                theme: "*Streptococcus agalactiae* (Grupo B) e Sepse Neonatal",
+                question: "20. No contexto de um recém-nascido com suspeita de sepse neonatal precoce com provável meningite, o esquema antibiótico empírico inicial poderia ser modificado. Qual ajuste o texto sugere discutir?",
+                alternatives: [
+                    { text: "Substituir a gentamicina por vancomicina para cobrir patógenos resistentes.", isCorrect: false, feedback: "Incorreto. O ajuste sugerido visa melhorar a penetração no SNC, não necessariamente cobrir resistência." },
+                    { text: "Aumentar a dose de ampicilina para garantir níveis terapêuticos no sistema nervoso central.", isCorrect: false, feedback: "Incorreto. O texto não sugere ajuste de dose da ampicilina, mas sim a inclusão de outro fármaco." },
+                    { text: "Incluir a cefotaxima para melhor penetração no líquido cefalorraquidiano.", isCorrect: true, feedback: "Correto. O texto afirma: 'Se meningite provável/confirmada, discutir inclusão de cefotaxima (cefalosporina) para melhor penetração em LCR'." },
+                    { text: "Adicionar clindamicina para um efeito sinérgico contra o *S. agalactiae*.", isCorrect: false, feedback: "Incorreto. A clindamicina não é mencionada como parte do esquema de tratamento da sepse neonatal." }
+                ]
+            },
+            // Tema 5
+            {
+                theme: "*Enterococcus* (Grupo D) e Endocardite",
+                question: "21. Um homem de 68 anos, com hiperplasia prostática benigna e uso de sonda vesical de demora, desenvolve febre, calafrios e um novo sopro cardíaco. As hemoculturas revelam *Enterococcus faecalis*. Qual é o foco infeccioso mais provável que levou à bacteremia e subsequente endocardite?",
+                alternatives: [
+                    { text: "Uma infecção de pele não tratada.", isCorrect: false, feedback: "Incorreto. Embora possível, não há nada no histórico que sugira uma infecção de pele, enquanto há múltiplos fatores de risco para uma infecção do trato urinário." },
+                    { text: "A cavidade oral, a partir de um procedimento dentário.", isCorrect: false, feedback: "Incorreto. A cavidade oral é um foco comum para endocardite por *Streptococcus viridans*, mas menos comum para *Enterococcus*." },
+                    { text: "O trato gastrointestinal, habitat natural do *Enterococcus*.", isCorrect: false, feedback: "Incorreto. Embora seja o habitat natural, a porta de entrada mais provável, dados os fatores de risco, foi o trato urinário instrumentado." },
+                    { text: "O trato urinário, devido à instrumentação pela sonda e histórico de infecções.", isCorrect: true, feedback: "Correto. O histórico de hiperplasia prostática, infecções urinárias de repetição e, principalmente, o uso de sonda vesical de demora, apontam o trato urinário como a porta de entrada mais provável para o *Enterococcus* na corrente sanguínea." }
+                ]
+            },
+            {
+                theme: "*Enterococcus* (Grupo D) e Endocardite",
+                question: "22. No caso clínico do paciente com endocardite por *E. faecalis*, o ecocardiograma revelou uma vegetação na valva mitral. O aparecimento de 'manchas de Janeway' nas extremidades deste paciente é explicado fisiopatologicamente por:",
+                alternatives: [
+                    { text: "Reação de mimetismo molecular dos anticorpos contra o *Enterococcus*.", isCorrect: false, feedback: "Incorreto. Mimetismo molecular é o mecanismo da febre reumática, uma complicação não supurativa do *S. pyogenes*." },
+                    { text: "Depósito de imunocomplexos nos vasos sanguíneos periféricos.", isCorrect: false, feedback: "Incorreto. Depósito de imunocomplexos é o mecanismo da glomerulonefrite pós-estreptocócica e de outras vasculites." },
+                    { text: "Liberação de êmbolos sépticos a partir das vegetações valvares, causando isquemia e necrose.", isCorrect: true, feedback: "Correto. O texto descreve o mecanismo exatamente assim: as vegetações liberam 'êmbolos sépticos, que causam isquemia e necrose de extremidades'." },
+                    { text: "Ação direta de toxinas bacterianas (hemolisinas) na microvasculatura da pele.", isCorrect: false, feedback: "Incorreto. Embora as toxinas contribuam para a patogênese, as manchas de Janeway são fenômenos embólicos." }
+                ]
+            },
+            {
+                theme: "*Enterococcus* (Grupo D) e Endocardite",
+                question: "23. A antibioticoterapia escolhida para o paciente com endocardite por *E. faecalis* sensível foi ampicilina + ceftriaxona por 6 semanas. Qual foi a alternativa terapêutica mencionada no texto para esta mesma condição?",
+                alternatives: [
+                    { text: "Vancomicina.", isCorrect: false, feedback: "Incorreto. A vancomicina é uma opção para *Enterococcus* resistentes à ampicilina ou em caso de alergia, mas a alternativa padrão mencionada é outra." },
+                    { text: "Ampicilina + gentamicina.", isCorrect: true, feedback: "Correto. O texto apresenta claramente a opção: 'E. faecalis alternativa -> ampicilina + gentamicina'." },
+                    { text: "Clindamicina + ceftriaxona.", isCorrect: false, feedback: "Incorreto. Clindamicina não tem boa atividade contra *Enterococcus* e não é mencionada como opção." },
+                    { text: "Apenas ampicilina em altas doses.", isCorrect: false, feedback: "Incorreto. O tratamento da endocardite por *Enterococcus* geralmente requer terapia sinérgica com dois antibióticos." }
+                ]
+            },
+            {
+                theme: "*Enterococcus* (Grupo D) e Endocardite",
+                question: "24. Qual dos achados laboratoriais do paciente do caso clínico 2 reforça o diagnóstico de uma infecção bacteriana aguda e sistêmica?",
+                alternatives: [
+                    { text: "Eosinofilia no hemograma.", isCorrect: false, feedback: "Incorreto. A eosinofilia é um marcador clássico de infecções parasitárias ou reações alérgicas, não de infecções bacterianas agudas." },
+                    { text: "Leucocitose com predomínio de linfócitos.", isCorrect: false, feedback: "Incorreto. A linfocitose (ou linfocitose relativa) é mais comum em infecções virais." },
+                    { text: "Leucócitos de 13.200 com 86% de neutrófilos e PCR de 12 mg/dL.", isCorrect: true, feedback: "Correto. A leucocitose com neutrofilia (desvio à esquerda) e a elevação acentuada da Proteína C Reativa (PCR) são marcadores inflamatórios clássicos de uma infecção bacteriana ativa e sistêmica." },
+                    { text: "VHS de 58 mm/h isoladamente, pois é um marcador específico para endocardite.", isCorrect: false, feedback: "Incorreto. A Velocidade de Hemossedimentação (VHS) é um marcador inflamatório muito inespecífico, embora se espere que esteja elevada na endocardite." }
+                ]
+            },
+            {
+                theme: "*Enterococcus* (Grupo D) e Endocardite",
+                question: "25. O *Enterococcus*, classificado no Grupo D de Lancefield, é encontrado em quais dos seguintes habitats, de acordo com o documento?",
+                alternatives: [
+                    { text: "Exclusivamente no trato gastrointestinal de humanos.", isCorrect: false, feedback: "Incorreto. O texto afirma que ele é encontrado em humanos, mas também em outros animais e no ambiente." },
+                    { text: "Na orofaringe de portadores assintomáticos e na pele.", isCorrect: false, feedback: "Incorreto. Estes habitats são mais característicos de *Streptococcus pyogenes* e *Staphylococcus aureus*." },
+                    { text: "No trato gastrointestinal de animais, esgoto e água não tratada.", isCorrect: true, feedback: "Correto. O texto menciona explicitamente que o *Enterococcus* é 'Encontrado no trato gastrointestinal de animais (inclusive humanos), esgoto, água não tratada etc'." },
+                    { text: "Principalmente no trato urinário de mulheres jovens.", isCorrect: false, feedback: "Incorreto. Embora possa causar infecção urinária, seu habitat primário não é o trato urinário." }
+                ]
+            }
+        ];
+
+        function renderQuiz() {
+            quizContainer.innerHTML = '';
+            let currentTheme = "";
+
+            quizData.forEach((q, index) => {
+                if(q.theme !== currentTheme) {
+                    currentTheme = q.theme;
+                    const themeHeader = document.createElement('h2');
+                    themeHeader.className = 'text-2xl font-bold text-indigo-700 border-b-2 border-indigo-200 pb-2 mb-4';
+                    themeHeader.textContent = `Tema: ${currentTheme}`;
+                    quizContainer.appendChild(themeHeader);
+                }
+
+                const questionElement = document.createElement('div');
+                questionElement.className = 'bg-white p-6 rounded-lg shadow-md';
+                questionElement.innerHTML = `
+                    <p class="text-lg font-semibold mb-4">${q.question}</p>
+                    <div class="space-y-3" id="alternatives-${index}">
+                        ${q.alternatives.map((alt, altIndex) => `
+                            <button data-question="${index}" data-correct="${alt.isCorrect}" class="alternative-btn w-full text-left bg-gray-200 p-4 rounded-lg hover:bg-gray-300">
+                                <span class="font-bold mr-2">${String.fromCharCode(97 + altIndex)})</span> ${alt.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="feedback-card mt-4 border-t pt-4"></div>
+                `;
+                quizContainer.appendChild(questionElement);
+            });
+
+            document.querySelectorAll('.alternative-btn').forEach(btn => {
+                btn.addEventListener('click', selectAnswer);
+            });
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const questionIndex = selectedBtn.dataset.question;
+            const isCorrect = selectedBtn.dataset.correct === 'true';
+
+            // Mark question as answered
+            questionsAnswered++;
+
+            // Update score
+            if (isCorrect) {
+                score++;
+                selectedBtn.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                selectedBtn.classList.add('bg-green-500', 'text-white', 'border-green-600', 'border-2');
+            } else {
+                selectedBtn.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                selectedBtn.classList.add('bg-red-500', 'text-white', 'border-red-600', 'border-2');
+            }
+
+            const alternativesContainer = document.getElementById(`alternatives-${questionIndex}`);
+            const allAlternatives = alternativesContainer.querySelectorAll('.alternative-btn');
+            
+            // Disable all buttons for this question and show the correct one
+            allAlternatives.forEach(btn => {
+                btn.classList.add('disabled');
+                if (btn.dataset.correct === 'true' && !isCorrect) {
+                    btn.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                    btn.classList.add('bg-green-500', 'text-white');
+                }
+            });
+
+            // Show feedback
+            const feedbackContainer = document.getElementById(`feedback-${questionIndex}`);
+            const questionData = quizData[questionIndex];
+            
+            questionData.alternatives.forEach((alt, altIndex) => {
+                const feedbackItem = document.createElement('div');
+                const feedbackColor = alt.isCorrect ? 'text-green-700' : 'text-red-700';
+                const feedbackWeight = alt.isCorrect ? 'font-bold' : 'font-semibold';
+                feedbackItem.className = `p-2 my-1 rounded-md ${alt.isCorrect ? 'bg-green-100' : 'bg-red-100'}`;
+                feedbackItem.innerHTML = `<p class="${feedbackColor} ${feedbackWeight}">${String.fromCharCode(97 + altIndex)}) ${alt.feedback}</p>`;
+                feedbackContainer.appendChild(feedbackItem);
+            });
+            
+            // Animate feedback visibility
+            setTimeout(() => {
+                feedbackContainer.classList.add('show');
+            }, 10);
+
+
+            // Check if quiz is finished
+            if (questionsAnswered === quizData.length) {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            scoreText.textContent = `Sua pontuação final é ${score} de ${quizData.length}.`;
+            resultsContainer.classList.remove('hidden');
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        restartBtn.addEventListener('click', () => {
+            score = 0;
+            questionsAnswered = 0;
+            resultsContainer.classList.add('hidden');
+            renderQuiz();
+        });
+
+        // Initial render
+        renderQuiz();
+
+    </script>
+</body>
+</html>
